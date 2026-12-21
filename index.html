@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon appli">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F3EBDA">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<title>Mon appli</title>
+<style>
+html,body{margin:0;height:100%;background:#F3EBDA;font-family:-apple-system,system-ui,sans-serif;color:#17140F}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F3EBDA}
+p{padding:40px 24px;text-align:center}
+</style>
+</head>
+<body>
+<script>
+// Cette page ne contient AUCUNE donnée : elle affiche seulement l'appli de la cliente, dont l'adresse et le code sont dans le lien.
+// Lien : cette-page/?a=IDENTIFIANT_DU_DEPLOIEMENT&k=CODE&n=Nom
+var p = new URLSearchParams(location.search);
+var a = (p.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '');
+var k = (p.get('k') || '').replace(/[^A-Za-z0-9-]/g, '');
+var n = (p.get('n') || 'Mon appli').slice(0, 30);
+document.title = n;
+document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute('content', n);
+if (!a) {
+  document.body.innerHTML = '<p>Il manque l\'adresse de ton appli dans le lien.</p>';
+} else {
+  var f = document.createElement('iframe');
+  f.src = 'https://script.google.com/macros/s/' + a + '/exec' + (k ? '?k=' + encodeURIComponent(k) : '');
+  f.title = n;
+  document.body.appendChild(f);
+}
+</script>
+</body>
+</html>
