@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QG">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="icone.png">
+<title>QG</title>
+<style>
+html,body{margin:0;height:100%;background:#FAF7F0;font-family:-apple-system,system-ui,sans-serif;color:#1F2A44}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+button{font:700 16px -apple-system,system-ui,sans-serif;border:0;border-radius:40px;padding:16px 22px;background:#6B1F2D;color:#FAF7F0}
+#m{position:fixed;right:16px;bottom:18px;display:none;box-shadow:0 8px 22px rgba(31,42,68,.35)}
+#o{position:fixed;inset:0;background:#FAF7F0;display:none;flex-direction:column;gap:14px;padding:24px;box-sizing:border-box}
+#o textarea{flex:1;font:18px/1.5 -apple-system,system-ui,sans-serif;border:1px solid #cfc4b3;border-radius:16px;padding:16px}
+#etat{text-align:center;font-weight:700}
+#o .sec{background:#E8E0D2;color:#1F2A44}
+</style>
+</head>
+<body>
+<button id="m">🎙️ Dicter</button>
+<div id="o">
+  <div id="etat"></div>
+  <textarea id="t" placeholder="Ton texte s'écrit ici"></textarea>
+  <button id="stop">⏺ Reprendre</button>
+  <button id="ok">Mettre dans le QG</button>
+  <button id="non" class="sec">Fermer</button>
+</div>
+<script>
+// Page-cadre du QG : aucune donnée ici. Elle affiche l'appli et ajoute le micro.
+var p=new URLSearchParams(location.search);
+var a=(p.get('a')||'').replace(/[^A-Za-z0-9_-]/g,''), k=(p.get('k')||'').replace(/[^A-Za-z0-9-]/g,'');
+var f=document.createElement('iframe');
+f.src='https://script.google.com/macros/s/'+a+'/exec?k='+encodeURIComponent(k);
+document.body.insertBefore(f,document.body.firstChild);
+var appli=null, origine='', R=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, base='';
+function $(i){return document.getElementById(i)}
+window.addEventListener('message',function(e){
+  if(!e.data||e.data.lin!=='qg'||!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!R)return;
+  appli=e.source;origine=e.origin;appli.postMessage({lin:'micro'},origine);$('m').style.display='block';
+});
+function dit(x){$('etat').textContent=x}
+function arreter(){if(rec){rec.onend=null;rec.stop();rec=null}$('stop').textContent='⏺ Reprendre';dit('En pause')}
+function ecouter(){
+  base=$('t').value?$('t').value+' ':'';
+  rec=new R();rec.lang='fr-FR';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=function(e){var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;$('t').value=base+s};
+  rec.onerror=function(e){dit(e.error==='not-allowed'?'Autorise le micro pour cette page':'Le micro ne répond pas : utilise le micro du clavier')};
+  rec.onend=function(){rec=null;$('stop').textContent='⏺ Reprendre';if(!/micro/.test($('etat').textContent))dit('En pause')};
+  rec.start();dit('🔴 Je t\'écoute');$('stop').textContent='⏹ Pause';
+}
+$('m').onclick=function(){$('o').style.display='flex';$('t').value='';ecouter()};
+$('stop').onclick=function(){if(rec)arreter();else ecouter()};
+$('non').onclick=function(){arreter();$('o').style.display='none'};
+$('ok').onclick=function(){var v=$('t').value.trim();arreter();if(v)appli.postMessage({lin:'texte',v:v},origine);$('o').style.display='none'};
+</script>
+</body>
+</html>
